@@ -27,7 +27,7 @@ Le script télécharge automatiquement **Imagenette** (fastai, licence Apache 2.
 ## Installation
 
 ```bash
-git clone https://github.com/<votre-user>/clipstral-image-search.git
+git clone https://github.com/Newton2676/clipstral-image-search.git
 cd clipstral-image-search
 python -m venv .venv
 source .venv/bin/activate        # Windows : .venv\Scripts\activate
