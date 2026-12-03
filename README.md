@@ -1,1 +1,167 @@
 # Clipstral_implementation
+Recherche d'images par texte avec Clipstral
+
+Recherche sémantique dans un dataset d'images à partir d'une description en texte libre, en français comme en anglais, à l'aide de Mistral Multimodal Embed (alias Clipstral), sans entraînement ni annotation (zero-shot).
+
+Python License Model
+
+Principe
+
+Clipstral est un encodeur multimodal open source (Apache 2.0, 1,24B de paramètres) qui projette images, vidéos et texte multilingue dans un même espace vectoriel de 1024 dimensions. Deux contenus sémantiquement proches ont des vecteurs proches.
+
+Le projet exploite cette propriété en trois étapes :
+
+Indexation : chaque image du dataset est encodée une seule fois en un vecteur, mis en cache sur disque.
+
+Requête : la description textuelle (« un camion de pompier rouge », « a golf ball on the grass ») est encodée dans le même espace.
+
+Recherche : les images sont classées par similarité cosinus avec la requête (simple produit scalaire, les vecteurs étant normalisés).
+
+Aucun entraînement n'est effectué : le modèle est utilisé tel quel, en inférence uniquement. Ajouter des images au dataset revient simplement à encoder les nouvelles.
+
+Dataset
+
+Le script télécharge automatiquement Imagenette (fastai, licence Apache 2.0) : un sous-ensemble d'ImageNet de ~13 000 images réparties en 10 classes (tench, English springer, cassette player, chain saw, church, French horn, garbage truck, gas pump, golf ball, parachute).
+
+Remarque : la bibliothèque datasets de Hugging Face (>= 4.0) ne charge plus les datasets à script ; le téléchargement se fait donc directement depuis la source officielle fastai.
+
+Installation
+
+git clone https://github.com/<votre-user>/clipstral-image-search.git
+cd clipstral-image-search
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install torch transformers datasets pillow numpy matplotlib accelerate
+
+Le modèle (~2,5 Go) est téléchargé depuis Hugging Face au premier lancement.
+
+Stockage du cache (Windows)
+
+Par défaut, le cache Hugging Face va sur C:\Users\<user>\.cache\huggingface. Pour le placer sur un autre disque, au tout début du script :
+
+os.environ["HF_HOME"] = r"D:\hf_cache"
+
+Utilisation
+
+# Mode interactif
+python clipstral_search.py
+
+# Requête directe, top 12, affichage en grille
+python clipstral_search.py --query "a red fire truck" --top 12 --grid
+
+Paramètres dans le code :
+
+Variable
+
+Rôle
+
+Recommandation
+
+IMAGENETTE_URL
+
+160px (imagenette2-160.tgz) ou pleine résolution (imagenette2.tgz)
+
+pleine résolution pour de meilleurs résultats
+
+N_IMAGES
+
+nombre d'images indexées
+
+100 (CPU de test) à 5000+ (GPU)
+
+BATCH_SIZE
+
+images par lot pendant l'encodage
+
+8 (CPU) à 32 (GPU)
+
+Sur GPU, le device (cuda/cpu) et la précision (bfloat16/float32) sont détectés automatiquement.
+
+Google Colab
+
+Le même script fonctionne dans un notebook avec GPU (T4) :
+
+Exécution > Modifier le type d'exécution > T4 GPU (à activer avant le premier lancement, sinon la session redémarre).
+
+Dans un notebook, remplacer parse_args() par parser.parse_known_args() (les arguments de ligne de commande de Jupyter ne sont pas reconnus) et préférer une liste de requêtes en dur au mode interactif input().
+
+Supprimer la variable HF_HOME (chemin Windows sans objet sur Colab).
+
+Avec un GPU, l'encodage de 5000 images prend quelques minutes.
+
+Points importants de l'implémentation
+
+Échantillonnage aléatoire du dataset : les images sont mélangées (graine fixe) avant de prendre les N_IMAGES premières. Sans cela, os.walk parcourt les dossiers par classe et les 500 premières images appartiennent presque toutes à la même classe, ce qui ruine la recherche.
+
+Cache des embeddings : les vecteurs sont sauvegardés (image_embeddings.npy) ; un relancement ne ré-encode rien tant que le dataset est inchangé.
+
+Similarité : les vecteurs sont L2-normalisés, donc le produit scalaire est directement la similarité cosinus (scores entre -1 et 1).
+
+Résultats attendus
+
+Sur Imagenette pleine résolution, la recherche retourne en priorité les images de la classe correspondante à la requête. En classification zero-shot (encodage des 10 noms de classes), Clipstral atteint ~79% de précision top-1 selon l'annonce de Mistral. Les requêtes descriptives de type légende photo (« a small dog running through tall grass ») donnent de meilleurs résultats que les requêtes d'un mot.
+
+Structure du projet
+
+.
+├── clipstral_search.py     # script principal (indexation + recherche)
+├── clipstral_data/         # images extraites et embeddings (généré)
+│   ├── image_embeddings.npy
+│   └── image_paths.npy
+└── README.md
+
+Dépannage
+
+Symptôme
+
+Cause
+
+Solution
+
+os error 112 pendant le téléchargement
+
+disque plein
+
+libérer de l'espace ou définir HF_HOME sur un autre disque
+
+memory allocation failed au chargement
+
+RAM insuffisante (CPU)
+
+fermer les applications, low_cpu_mem_usage=True + pip install accelerate, augmenter le fichier d'échange
+
+Dataset scripts are no longer supported
+
+datasets >= 4.0
+
+utiliser le téléchargement direct fastai (déjà intégré)
+
+unrecognized arguments: -f ...
+
+argparse dans Jupyter
+
+parser.parse_known_args()
+
+Résultats tous identiques / incohérents
+
+dataset mono-classe
+
+vérifier le mélange aléatoire (random.Random(0).shuffle)
+
+Ressources
+
+Mistral Multimodal Embed - annonce
+
+Dépôt officiel (GitHub)
+
+Poids du modèle (Hugging Face)
+
+Imagenette (fastai)
+
+Licence
+
+Code de ce projet : Apache 2.0
+
+Modèle Clipstral : Apache 2.0 (Mistral AI)
+
+Dataset Imagenette : Apache 2.0 (fastai)
