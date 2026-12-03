@@ -88,10 +88,7 @@ Sur Imagenette pleine résolution, la recherche retourne en priorité les images
 
 ```text
 .
-├── clipstral_search.py     # script principal (indexation + recherche)
-├── clipstral_data/         # images extraites et embeddings (généré)
-│   ├── image_embeddings.npy
-│   └── image_paths.npy
+├── Clipstral_implementation.ipynb   # notebook principal (indexation + recherche)
 └── README.md
 ```
 
