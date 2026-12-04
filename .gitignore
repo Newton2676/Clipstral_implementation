@@ -1,0 +1,20 @@
+# Local embeddings & dataset caches (adjust to your cache paths)
+*.npy
+*.npz
+imagenette/
+
+# Secrets — never commit API keys
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+
+# OS
+.DS_Store
+Thumbs.db
