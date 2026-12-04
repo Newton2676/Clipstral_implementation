@@ -118,9 +118,9 @@ Les performances obtenues ici restent en deçà du potentiel de Clipstral. Ce pr
 
 ## Remerciements
 
-Ce projet a été réalisé avec l'aide de **Vibe** (agent IA de Mistral AI), qui a assisté dans la rédaction du code et de ce README.
+Ce projet a été réalisé avec l'aide de **Vibe**, qui a assisté dans la rédaction du code.
 
-L'ensemble des expérimentations (téléchargement du modèle, indexation du dataset, requêtes de recherche) a été exécuté sur **Google Colab** avec un runtime **GPU T4**, l'infrastructure locale ne disposant pas de GPU suffisant.
+L'ensemble des expérimentations (téléchargement du modèle, indexation du dataset, requêtes de recherche) a été exécuté sur **Google Colab** avec un runtime **GPU T4**.
 
 ## Dépannage
 
