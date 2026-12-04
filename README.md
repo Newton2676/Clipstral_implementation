@@ -84,6 +84,24 @@ Avec un GPU, l'encodage de 5000 images prend quelques minutes.
 
 Sur Imagenette pleine résolution, la recherche retourne en priorité les images de la classe correspondante à la requête. En classification zero-shot (encodage des 10 noms de classes), Clipstral atteint ~79% de précision top-1 selon [l'annonce de Mistral](https://mistral.ai/news/mistral-multimodal-embed/). Les requêtes descriptives de type légende photo (« a small dog running through tall grass ») donnent de meilleurs résultats que les requêtes d'un mot.
 
+## Limites de l'implémentation
+
+Les performances obtenues ici restent en deçà du potentiel de Clipstral. Ce projet ayant été mené avec des ressources de calcul limitées, plusieurs compromis dégradent les résultats :
+
+- **Nombre d'images indexées** : faute de GPU performant, seul un échantillon réduit du dataset a été indexé (`N_IMAGES` baissé). Les images pertinentes à une requête peuvent donc simplement ne pas être dans l'index.
+- **Résolution des images** : la version 160px d'Imagenette a parfois été utilisée pour gagner du temps ; les embeddings sont moins riches qu'en pleine résolution.
+- **Pas de prétraitement avancé** : les images sont redimensionnées sans recadrage intelligent ni augmentation, ce qui dégrade la qualité des vecteurs sur les compositions atypiques.
+- **Requêtes courtes** : Clipstral est optimisé pour des descriptions de type légende photo ; les requêtes d'un ou deux mots utilisées dans certains tests exploitent mal cet avantage.
+- **Similarité brute** : un simple produit scalaire sur l'ensemble de l'index suffit à petite échelle, mais ni re-ranking ni filtrage par seuil ne sont appliqués.
+
+### Pistes d'amélioration
+
+- Mélanger l'échantillon avec `shuffle(seed=0)` avant le `select` pour garantir un index multi-classes.
+- Indexer l'intégralité d'Imagenette en pleine résolution (GPU recommandé).
+- Normaliser explicitement les vecteurs (`x / ||x||`) avant le produit scalaire plutôt que de supposer la normalisation par le modèle.
+- Enrichir les requêtes textuelles (descriptions détaillées plutôt que mots-clés).
+- Ajouter un re-ranking ou un score de seuil pour filtrer les faux positifs.
+
 ## Structure du projet
 
 ```text
@@ -91,6 +109,12 @@ Sur Imagenette pleine résolution, la recherche retourne en priorité les images
 ├── Clipstral_implementation.ipynb   # notebook principal (indexation + recherche)
 └── README.md
 ```
+
+## Remerciements
+
+Ce projet a été réalisé avec l'aide de **Vibe** (agent IA de Mistral AI), qui a assisté dans la rédaction du code et de ce README.
+
+L'ensemble des expérimentations (téléchargement du modèle, indexation du dataset, requêtes de recherche) a été exécuté sur **Google Colab** avec un runtime **GPU T4**, l'infrastructure locale ne disposant pas de GPU suffisant.
 
 ## Dépannage
 
