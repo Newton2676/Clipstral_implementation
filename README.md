@@ -46,15 +46,21 @@ os.environ["HF_HOME"] = r"D:\hf_cache"
 
 ## Utilisation
 
-```bash
-# Mode interactif
-python clipstral_search.py
+Tout se fait dans le notebook `Clipstral_implementation.ipynb` :
 
-# Requête directe, top 12, affichage en grille
-python clipstral_search.py --query "a red fire truck" --top 12 --grid
+1. Ouvrir le notebook dans Google Colab : `Fichier` > `Importer le notebook`, ou depuis GitHub avec le bouton « Open in Colab ».
+2. Activer le GPU : `Exécution` > `Modifier le type d'exécution` > **T4 GPU** (avant le premier lancement).
+3. Exécuter les cellules dans l'ordre : téléchargement du modèle et d'Imagenette, indexation, puis requêtes.
+
+Les requêtes se définissent directement dans la cellule de recherche :
+
+```python
+for query in ["a red fire truck", "un instrument de musique ancien",
+              "une église en pierre", "a dog running in grass"]:
+    run_query(query, top_k=10)
 ```
 
-Paramètres dans le code :
+Paramètres dans les premières cellules :
 
 | Variable | Rôle | Recommandation |
 | --- | --- | --- |
@@ -66,10 +72,10 @@ Sur GPU, le device (`cuda`/`cpu`) et la précision (`bfloat16`/`float32`) sont d
 
 ## Google Colab
 
-Le même script fonctionne dans un notebook avec GPU (T4) :
+Le notebook est pensé pour être exécuté dans Colab avec un GPU (T4) :
 
 1. `Exécution` > `Modifier le type d'exécution` > **T4 GPU** (à activer **avant** le premier lancement, sinon la session redémarre).
-2. Dans un notebook, remplacer `parse_args()` par `parser.parse_known_args()` (les arguments de ligne de commande de Jupyter ne sont pas reconnus) et préférer une liste de requêtes en dur au mode interactif `input()`.
+2. Si le notebook reprend un `argparse`, utiliser `parser.parse_known_args()` (les arguments de ligne de commande de Jupyter ne sont pas reconnus) et préférer une liste de requêtes en dur au mode interactif `input()`.
 3. Supprimer la variable `HF_HOME` (chemin Windows sans objet sur Colab).
 
 Avec un GPU, l'encodage de 5000 images prend quelques minutes.
